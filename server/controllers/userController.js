@@ -1,43 +1,8 @@
 const User = require("../models/User");
 
-// Create User
-const createUser = async (req, res) => {
-
-    const { name, email } = req.body;
-
-    if (!name || !email) {
-        return res.status(400).json({
-            message: "Name and email are required"
-        });
-    }
-
-    try {
-
-        const user = await User.create({
-            name,
-            email
-        });
-
-        res.status(201).json({
-            message: "User added successfully",
-            user
-        });
-
-    } catch (err) {
-
-        res.status(500).json({
-            message: err.message
-        });
-
-    }
-
-};
-
 // Get All Users
 const getUsers = async (req, res) => {
-
     try {
-
         const users = await User.find();
 
         res.json(users);
@@ -49,7 +14,6 @@ const getUsers = async (req, res) => {
         });
 
     }
-
 };
 
 // Get Single User
@@ -83,7 +47,11 @@ const updateUser = async (req, res) => {
     const { name, email } = req.body;
 
     try {
-
+        if (req.user.id !== req.params.id) {
+    return res.status(403).json({
+        message: "You can only update your own account."
+    });
+}
         const user = await User.findById(req.params.id);
 
         if (!user) {
@@ -99,7 +67,12 @@ const updateUser = async (req, res) => {
 
         res.json({
             message: "User updated successfully",
-            user
+            user: {
+        id: user._id,
+        name: user.name,
+        email: user.email
+    }
+            
         });
 
     } catch (err) {
@@ -116,7 +89,11 @@ const updateUser = async (req, res) => {
 const deleteUser = async (req, res) => {
 
     try {
-
+        if (req.user.id !== req.params.id) {
+    return res.status(403).json({
+        message: "You can only delete your own account."
+    });
+}
         const user = await User.findByIdAndDelete(req.params.id);
 
         if (!user) {
@@ -126,8 +103,8 @@ const deleteUser = async (req, res) => {
         }
 
         res.json({
-            message: "User deleted successfully",
-            user
+            message: "User deleted successfully"
+            
         });
 
     } catch (err) {
@@ -141,7 +118,6 @@ const deleteUser = async (req, res) => {
 };
 
 module.exports = {
-    createUser,
     getUsers,
     getUserById,
     updateUser,
