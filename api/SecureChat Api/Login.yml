@@ -1,0 +1,44 @@
+info:
+  name: Login
+  type: http
+  seq: 10
+
+http:
+  method: GET
+  url: http://localhost:3000/messages/chats
+  headers:
+    - name: Authorization
+      value: Bearer {{token}}
+  body:
+    type: json
+    data: |-
+      {
+        
+          "email": "alice.test@securechat.com",
+          "password": "Alice@123"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Status should be 200", () => {
+            expect(res.status).to.equal(200);
+        });
+
+        test("Login successful", () => {
+            expect(res.body.message).to.equal("Login successful");
+        });
+
+        test("JWT token exists", () => {
+            expect(res.body.token).to.not.equal(undefined);
+        });
+
+        bru.setCollectionVar("token", res.body.token);
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

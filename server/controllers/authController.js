@@ -2,20 +2,16 @@ const User = require("../models/User");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 
-
 const register = async (req, res) => {
     try {
-
         const { name, email, password } = req.body;
 
-        // Validate input
         if (!name || !email || !password) {
             return res.status(400).json({
                 message: "All fields are required"
             });
         }
 
-        // Check if user already exists
         const existingUser = await User.findOne({ email });
 
         if (existingUser) {
@@ -24,10 +20,8 @@ const register = async (req, res) => {
             });
         }
 
-        // Hash password
         const hashedPassword = await bcrypt.hash(password, 10);
 
-        // Create user
         const user = await User.create({
             name,
             email,
@@ -35,13 +29,13 @@ const register = async (req, res) => {
         });
 
         res.status(201).json({
-    message: "User registered successfully",
-    user: {
-        id: user._id,
-        name: user.name,
-        email: user.email
-    }
-});
+            message: "User registered successfully",
+            user: {
+                id: user._id,
+                name: user.name,
+                email: user.email
+            }
+        });
 
     } catch (err) {
 
@@ -60,14 +54,12 @@ const login = async (req, res) => {
 
         const { email, password } = req.body;
 
-        // Validate input
         if (!email || !password) {
             return res.status(400).json({
                 message: "Email and password are required"
             });
         }
 
-        // Find user
         const user = await User.findOne({ email }).select("+password");
 
         if (!user) {
@@ -76,7 +68,6 @@ const login = async (req, res) => {
             });
         }
 
-        // Compare password
         const isMatch = await bcrypt.compare(password, user.password);
 
         if (!isMatch) {
@@ -85,7 +76,6 @@ const login = async (req, res) => {
             });
         }
 
-        // Generate JWT
         const token = jwt.sign(
             {
                 id: user._id
@@ -98,7 +88,12 @@ const login = async (req, res) => {
 
         res.status(200).json({
             message: "Login successful",
-            token
+            token,
+            user: {
+                id: user._id,
+                name: user.name,
+                email: user.email
+            }
         });
 
     } catch (err) {

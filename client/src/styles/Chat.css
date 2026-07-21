@@ -1,0 +1,134 @@
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+.chat-container{
+    display:flex;
+    height:100vh;
+    background:#202123;
+}
+
+.sidebar{
+    width:300px;
+    background:#111827;
+    color:white;
+    display:flex;
+    flex-direction:column;
+    border-right:1px solid #333;
+}
+
+.sidebar h2{
+    padding:20px;
+    border-bottom:1px solid #333;
+}
+
+.user{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:15px 20px;
+    cursor:pointer;
+    transition:.2s;
+}
+
+.user:hover{
+    background:#2c2c2c;
+}
+
+.user.active{
+    background:#3b82f6;
+}
+
+.avatar{
+    width:42px;
+    height:42px;
+    border-radius:50%;
+    background:#555;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-weight:bold;
+}
+
+.chat-area{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+}
+
+.chat-header{
+    height:70px;
+    background:#111827;
+    color:white;
+    display:flex;
+    align-items:center;
+    padding:0 30px;
+    font-size:22px;
+    border-bottom:1px solid #333;
+}
+
+.messages{
+    flex:1;
+    padding:25px;
+    overflow-y:auto;
+    display:flex;
+    flex-direction:column;
+    gap:15px;
+}
+
+.message{
+    max-width:60%;
+    padding:12px 16px;
+    border-radius:12px;
+}
+
+.sent{
+    align-self:flex-end;
+    background:#3b82f6;
+    color:white;
+}
+
+.received{
+    align-self:flex-start;
+    background:#444;
+    color:white;
+}
+
+.placeholder{
+    margin:auto;
+    color:#aaa;
+    font-size:20px;
+}
+
+.message-box{
+    display:flex;
+    padding:20px;
+    gap:15px;
+    border-top:1px solid #333;
+    background:#111827;
+}
+
+.message-box input{
+    flex:1;
+    padding:15px;
+    border:none;
+    border-radius:8px;
+    outline:none;
+    font-size:16px;
+}
+
+.message-box button{
+    padding:15px 30px;
+    border:none;
+    border-radius:8px;
+    background:#3b82f6;
+    color:white;
+    cursor:pointer;
+    font-size:16px;
+}
+
+.message-box button:hover{
+    background:#2563eb;
+}

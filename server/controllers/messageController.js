@@ -1,6 +1,8 @@
 const mongoose = require("mongoose");
 const Message = require("../models/Message");
 const User = require("../models/User");
+const { getIO } = require("../socketInstance");
+const { getReceiverSocketId } = require("../socket");
 
 const sendMessage = async (req, res) => {
     try {
@@ -32,16 +34,27 @@ const sendMessage = async (req, res) => {
             content
         });
 
+        const populatedMessage = await Message.findById(message._id)
+            .populate("sender", "name email")
+            .populate("receiver", "name email");
+
+        const io = getIO();
+
+        const receiverSocketId = getReceiverSocketId(receiver);
+
+        if (receiverSocketId) {
+            io.to(receiverSocketId).emit("newMessage", populatedMessage);
+        }
+
+        const senderSocketId = getReceiverSocketId(req.user.id);
+
+        if (senderSocketId) {
+            io.to(senderSocketId).emit("newMessage", populatedMessage);
+        }
+
         res.status(201).json({
             message: "Message sent successfully.",
-            data: {
-                id: message._id,
-                sender: message.sender,
-                receiver: message.receiver,
-                content: message.content,
-                isRead: message.isRead,
-                createdAt: message.createdAt
-            }
+            data: populatedMessage
         });
 
     } catch (err) {
