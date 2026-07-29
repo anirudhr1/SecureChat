@@ -4,6 +4,7 @@ import api from "../api/axios";
 function Register() {
     const [formData, setFormData] = useState({
         name: "",
+        username: "",
         email: "",
         password: "",
     });
@@ -27,6 +28,7 @@ function Register() {
 
             setFormData({
                 name: "",
+                username: "",
                 email: "",
                 password: "",
             });
@@ -46,6 +48,16 @@ function Register() {
                     name="name"
                     placeholder="Name"
                     value={formData.name}
+                    onChange={handleChange}
+                />
+
+                <br /><br />
+
+                <input
+                    type="text"
+                    name="username"
+                    placeholder="Username"
+                    value={formData.username}
                     onChange={handleChange}
                 />
 

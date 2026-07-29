@@ -6,7 +6,7 @@ function Login() {
     const navigate = useNavigate();
 
     const [formData, setFormData] = useState({
-        email: "",
+        identifier: "",
         password: "",
     });
 
@@ -28,6 +28,7 @@ function Login() {
             localStorage.setItem("token", response.data.token);
             localStorage.setItem("userId", response.data.user.id);
             localStorage.setItem("userName", response.data.user.name);
+            localStorage.setItem("username", response.data.user.username);
 
             console.log("Stored Token:", localStorage.getItem("token"));
             console.log("Stored User ID:", localStorage.getItem("userId"));
@@ -48,10 +49,10 @@ function Login() {
 
             <form onSubmit={handleSubmit}>
                 <input
-                    type="email"
-                    name="email"
-                    placeholder="Email"
-                    value={formData.email}
+                    type="text"
+                    name="identifier"
+                    placeholder="Email or Username"
+                    value={formData.identifier}
                     onChange={handleChange}
                     required
                 />

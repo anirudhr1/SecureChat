@@ -4,6 +4,7 @@ const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
 const http = require("http");
+const path = require("path");
 const { Server } = require("socket.io");
 
 const connectDB = require("./config/db");
@@ -16,15 +17,24 @@ const messageRoutes = require("./routes/messageRoutes");
 
 const app = express();
 
+// Middleware
 app.use(cors());
 app.use(express.json());
+app.use(
+    helmet({
+        crossOriginResourcePolicy: false,
+    })
+);
+
+// Serve uploaded files
+app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
 const server = http.createServer(app);
 
 const io = new Server(server, {
     cors: {
-        origin: "*"
-    }
+        origin: "*",
+    },
 });
 
 setIO(io);
@@ -32,10 +42,6 @@ initializeSocket(io);
 
 // Connect to MongoDB
 connectDB();
-
-// Middleware
-app.use(express.json());
-app.use(helmet());
 
 // Routes
 app.use("/auth", authRoutes);

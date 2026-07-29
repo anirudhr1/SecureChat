@@ -4,28 +4,45 @@ const jwt = require("jsonwebtoken");
 
 const register = async (req, res) => {
     try {
-        const { name, email, password } = req.body;
+        const { name, username, email, password } = req.body;
 
-        if (!name || !email || !password) {
+        if (!name || !username || !email || !password) {
             return res.status(400).json({
-                message: "All fields are required"
+                message: "All fields are required",
             });
         }
 
-        const existingUser = await User.findOne({ email });
+        const trimmedName = name.trim();
+        const trimmedUsername = username.trim().toLowerCase();
+        const trimmedEmail = email.trim().toLowerCase();
 
-        if (existingUser) {
+        const existingEmail = await User.findOne({
+            email: trimmedEmail,
+        });
+
+        if (existingEmail) {
             return res.status(400).json({
-                message: "User already exists"
+                message: "Email already exists",
+            });
+        }
+
+        const existingUsername = await User.findOne({
+            username: trimmedUsername,
+        });
+
+        if (existingUsername) {
+            return res.status(400).json({
+                message: "Username already exists",
             });
         }
 
         const hashedPassword = await bcrypt.hash(password, 10);
 
         const user = await User.create({
-            name,
-            email,
-            password: hashedPassword
+            name: trimmedName,
+            username: trimmedUsername,
+            email: trimmedEmail,
+            password: hashedPassword,
         });
 
         res.status(201).json({
@@ -33,38 +50,41 @@ const register = async (req, res) => {
             user: {
                 id: user._id,
                 name: user.name,
-                email: user.email
-            }
+                username: user.username,
+                email: user.email,
+            },
         });
-
     } catch (err) {
-
         console.error(err);
 
         res.status(500).json({
-            message: err.message
+            message: err.message,
         });
-
     }
 };
 
 const login = async (req, res) => {
-
     try {
+        const { identifier, password } = req.body;
 
-        const { email, password } = req.body;
-
-        if (!email || !password) {
+        if (!identifier || !password) {
             return res.status(400).json({
-                message: "Email and password are required"
+                message: "Email/Username and password are required",
             });
         }
 
-        const user = await User.findOne({ email }).select("+password");
+        const loginIdentifier = identifier.trim().toLowerCase();
+
+        const user = await User.findOne({
+            $or: [
+                { email: loginIdentifier },
+                { username: loginIdentifier },
+            ],
+        }).select("+password");
 
         if (!user) {
             return res.status(400).json({
-                message: "Invalid email or password"
+                message: "Invalid credentials",
             });
         }
 
@@ -72,17 +92,17 @@ const login = async (req, res) => {
 
         if (!isMatch) {
             return res.status(400).json({
-                message: "Invalid email or password"
+                message: "Invalid credentials",
             });
         }
 
         const token = jwt.sign(
             {
-                id: user._id
+                id: user._id,
             },
             process.env.JWT_SECRET,
             {
-                expiresIn: "1d"
+                expiresIn: "1d",
             }
         );
 
@@ -92,23 +112,20 @@ const login = async (req, res) => {
             user: {
                 id: user._id,
                 name: user.name,
-                email: user.email
-            }
+                username: user.username,
+                email: user.email,
+            },
         });
-
     } catch (err) {
-
         console.error(err);
 
         res.status(500).json({
-            message: err.message
+            message: err.message,
         });
-
     }
-
 };
 
 module.exports = {
     register,
-    login
+    login,
 };
